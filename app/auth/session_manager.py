@@ -17,6 +17,7 @@ logger = logging.getLogger("hanamedia.auth.session")
 
 _KEY_ACCESS = "auth.access_token"
 _KEY_REFRESH = "auth.refresh_token"
+_KEY_SUPABASE_ANON = "auth.supabase_anon_key"
 
 
 class AuthSessionManager:
@@ -35,6 +36,12 @@ class AuthSessionManager:
         self._session: AuthSession | None = None
         self._revocation_hooks: list[Callable[[str], None]] = []
 
+        # Restore saved Supabase Anon Key from OS keyring if not already set via env
+        if not self._client.supabase_anon_key:
+            stored_anon = self._credentials.get_secret(_KEY_SUPABASE_ANON)
+            if stored_anon:
+                self._client.supabase_anon_key = stored_anon
+
     @property
     def client(self) -> HanaMediaAuthClient:
         return self._client
@@ -51,7 +58,12 @@ class AuthSessionManager:
             if provider:
                 self._client.provider = provider
             if supabase_anon_key is not None:
-                self._client.supabase_anon_key = supabase_anon_key.strip()
+                cleaned = supabase_anon_key.strip()
+                self._client.supabase_anon_key = cleaned
+                if cleaned:
+                    self._credentials.set_secret(_KEY_SUPABASE_ANON, cleaned)
+                else:
+                    self._credentials.delete_secret(_KEY_SUPABASE_ANON)
 
     def register_revocation_hook(self, hook: Callable[[str], None]) -> None:
         """Register callback executed immediately when Super Admin session is revoked (e.g. halt jobs)."""

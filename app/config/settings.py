@@ -31,9 +31,15 @@ class AppSettings(BaseSettings):
         extra="ignore",
     )
 
-    auth_api_url: str = Field(default="", description="Official HanaMedia Auth REST API base URL (HTTPS).")
-    auth_provider: Literal["hanamedia_api", "hanapower_supabase"] = Field(default="hanamedia_api")
+    auth_api_url: str = Field(
+        default="https://raw.githubusercontent.com/Payne2003/hanamedia/license-revocations/revoked.txt",
+        description="Real HanaMedia Auth/Revocation HTTPS endpoint (or HanaPower Supabase / REST Auth URL).",
+    )
+    auth_provider: Literal["hanamedia_license", "hanapower_supabase", "hanamedia_api"] = Field(
+        default="hanamedia_license"
+    )
     supabase_anon_key: str = Field(default="", description="Optional anon key when using hanapower_supabase.")
+    cloudflare_default_domain: str = Field(default="xaykenhyoutube.vn")
 
     app_language: Literal["vi", "en"] = Field(default="vi")
     app_theme: Literal["dark", "light"] = Field(default="dark")

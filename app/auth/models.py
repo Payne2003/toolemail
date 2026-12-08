@@ -40,6 +40,7 @@ class SensitiveAction(StrEnum):
     EXPORT_EXECUTE = "export:execute"
     SETTINGS_UPDATE = "settings:update"
     AUDIT_VIEW = "audit:view"
+    CLOUDFLARE_MANAGE = "cloudflare:manage"
 
 
 class UserProfile(BaseModel):

@@ -10,6 +10,8 @@ from app.core.events import EventBus
 from app.core.logging_setup import setup_logging
 from app.database.base import DatabaseManager
 from app.modules.audit_logs.service import AuditService
+from app.modules.cloudflare_email.client import CloudflareEmailClient
+from app.modules.cloudflare_email.service import CloudflareEmailService
 from app.modules.country_finder.finder import CountryFinderService
 from app.modules.domain_finder.crawler import DomainCrawlerService
 from app.modules.email_verification.verifier import EmailVerifierService
@@ -58,8 +60,10 @@ class ServiceContainer:
             self.settings.app_theme = saved["app_theme"]  # type: ignore[assignment]
         if saved.get("auth_api_url"):
             self.settings.auth_api_url = saved["auth_api_url"]
-        if saved.get("auth_provider") in ("hanamedia_api", "hanapower_supabase"):
+        if saved.get("auth_provider") in ("hanamedia_license", "hanamedia_api", "hanapower_supabase"):
             self.settings.auth_provider = saved["auth_provider"]  # type: ignore[assignment]
+        if saved.get("cloudflare_default_domain"):
+            self.settings.cloudflare_default_domain = saved["cloudflare_default_domain"]
         if saved.get("directory_api_url"):
             self.settings.directory_api_url = saved["directory_api_url"]
         if saved.get("email_verifier_api_url"):
@@ -79,6 +83,17 @@ class ServiceContainer:
 
         # Business Services
         self.audit_service = AuditService(self.audit_repo, self.auth_manager)
+        self.cloudflare_client = CloudflareEmailClient(
+            timeout=max(15.0, self.settings.http_timeout_seconds),
+            allow_insecure_test_url=allow_loopback_for_tests,
+        )
+        self.cloudflare_email = CloudflareEmailService(
+            self.cloudflare_client,
+            self.credentials,
+            self.auth_manager,
+            self.audit_service,
+            default_domain=self.settings.cloudflare_default_domain,
+        )
         self.crawler = DomainCrawlerService()
         self.country_finder = CountryFinderService(
             self.crawler,

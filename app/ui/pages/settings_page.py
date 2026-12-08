@@ -72,8 +72,9 @@ class SettingsPage(BasePage):
 
         self.auth_url_edit = QLineEdit(container.settings.auth_api_url, self)
         self.auth_provider_combo = QComboBox(self)
-        self.auth_provider_combo.addItem("HanaMedia Official Auth API", "hanamedia_api")
-        self.auth_provider_combo.addItem("HanaPower Supabase Auth", "hanapower_supabase")
+        self.auth_provider_combo.addItem("HanaMedia Super Admin Key (Ed25519 + Live Revocation)", "hanamedia_license")
+        self.auth_provider_combo.addItem("HanaPower Supabase Auth (system_admin)", "hanapower_supabase")
+        self.auth_provider_combo.addItem("HanaMedia Official Auth REST API", "hanamedia_api")
         idx = self.auth_provider_combo.findData(container.settings.auth_provider)
         if idx >= 0:
             self.auth_provider_combo.setCurrentIndex(idx)

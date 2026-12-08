@@ -52,13 +52,19 @@ async def test_wrong_password_rejected(container) -> None:
 
 @pytest.mark.security
 async def test_no_offline_bypass_and_https_enforced() -> None:
-    unconfigured = HanaMediaAuthClient("")
+    unconfigured = HanaMediaAuthClient("", provider="hanamedia_api")
     with pytest.raises(ConfigurationError, match="offline authentication bypass is strictly disabled"):
         await unconfigured.login("superadmin@hanamedia.vn", "anything")
 
-    plain_http = HanaMediaAuthClient("http://auth.hanamedia.vn", allow_insecure_test_url=False)
+    plain_http = HanaMediaAuthClient("http://auth.hanamedia.vn", provider="hanamedia_api", allow_insecure_test_url=False)
     with pytest.raises(ConfigurationError, match="HTTPS"):
         await plain_http.login("superadmin@hanamedia.vn", "anything")
+
+    plain_http_lic = HanaMediaAuthClient(
+        "http://example.com/revoked.txt", provider="hanamedia_license", allow_insecure_test_url=False
+    )
+    with pytest.raises(ConfigurationError, match="HTTPS"):
+        await plain_http_lic.login("", "HANA1.fake.sig")
 
 
 @pytest.mark.security
