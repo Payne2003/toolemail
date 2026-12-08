@@ -1,12 +1,13 @@
-# HanaMedia Email Finder Pro (`v1.0.0`)
+# HanaMedia Email Finder Pro (`v1.1.0`)
 
-Enterprise B2B contact discovery, technical email quality verification, proxy management, and Excel export desktop application built with **Python 3.12** and **PySide6**, exclusively restricted to **HanaMedia Super Admin** accounts via server-side authentication and RBAC.
+Enterprise B2B contact discovery, technical email quality verification, proxy management, **Cloudflare Email Routing management (`xaykenhyoutube.vn`)**, and Excel export desktop application built with **Python 3.12** and **PySide6**, exclusively restricted to **HanaMedia Super Admin** accounts.
 
-> **Access Control Notice:** This application enforces mandatory server-side `SUPER_ADMIN` authentication against the official HanaMedia Auth API over HTTPS. Non-Super-Admin roles (`ADMIN`, `MANAGER`, `LEADER`, `STAFF`, `USER`, `GUEST`) and offline authentication bypasses are strictly denied.
+> **Access Control Notice:** Auto-configured to HanaMedia's live HTTPS Ed25519 verification channel (`Payne2003/hanamedia` `license-revocations/revoked.txt`, root key `kid=7e4f8d231675`), plus native support for **HanaPower Supabase (`system_admin`)** and **HanaMedia Official Auth REST API (`SUPER_ADMIN`)**. Non-Super-Admin roles and offline bypasses are strictly denied.
 
 ## Core Capabilities
 
-- **Super Admin Authentication & Server-Side RBAC:** HTTPS-only authentication with TLS verification (`certifi`), token refresh, periodic session/revocation checks, OS credential vault storage (`keyring`), and automatic background job termination upon privilege revocation.
+- **Real HanaMedia Super Admin Auth & RBAC:** Pre-configured live HTTPS Ed25519 verification (`HANA1.*` Super Admin key or root `signing.key` + live signed `HANAREV1` revocation check), HanaPower Supabase Auth with OS-vaulted Anon Key, and REST Auth API with token refresh and instant job halt upon revocation.
+- **Cloudflare Email Manager (`xaykenhyoutube.vn`):** Least-privilege scoped Cloudflare API Token stored exclusively in Windows Credential Vault (`keyring`), domain & Email Routing status + DNS checks, forwarding email creation, destination address & routing rule management, Email Routing activity logs, and formula-safe Excel `.xlsx` export. Never automates Google or YouTube account creation.
 - **Domain Email Finder:** Manual single/multi-domain & website input plus TXT/CSV/XLSX import; crawls permitted pages (Home, Contact, About, Support, Footer) with SSRF/DNS-rebinding protection, `robots.txt` compliance, bounded depth/pages/rate limits, and B2B prefix prioritization (`info@`, `contact@`, `support@`, `sales@`, `business@`, `marketing@`, `office@`, `service@`).
 - **Country Email Finder:** Priority countries (`US`, `CA`, `GB`, `AU`, `DE`, `FR`, `VN`), all **50 U.S. states**, major cities, industries, and business categories. Queries configured official/licensed directory APIs and verifies country strictly from business address metadata — never inferred from proxy IP or email TLD.
 - **Proxy Manager:** HTTP, HTTPS, and SOCKS5 support with username/password credentials stored exclusively in Windows Credential Vault (`keyring`, never plaintext in SQLite or logs). Health/geo checks report `ONLINE`, `OFFLINE`, `TIMEOUT`, `AUTH FAILED`, and `UNKNOWN LOCATION`. Strict fail-closed US proxy enforcement halts tasks safely without falling back to the real IP.

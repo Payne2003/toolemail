@@ -16,7 +16,7 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 ROOT = Path(SPECPATH).resolve()
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 BUILD_MODE = os.environ.get("HANAMEDIA_BUILD_MODE", "onedir").strip().lower()
 ICON_PATH = ROOT / "assets" / "icons" / "hanamedia.ico"
 
@@ -38,6 +38,7 @@ hiddenimports = (
         "lxml.etree",
         "lxml._elementpath",
         "certifi",
+        "cryptography.hazmat.primitives.asymmetric.ed25519",
     ]
     + collect_submodules("app")
 )

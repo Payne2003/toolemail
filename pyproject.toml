@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hanamedia-email-finder-pro"
-version = "1.0.0"
+version = "1.1.0"
 description = "Enterprise B2B Email Discovery, Verification & Proxy Management Desktop Application for HanaMedia Super Admin"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"

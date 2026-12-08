@@ -25,7 +25,7 @@ def main() -> int:
 
     now = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
     lines = [
-        "# BUILD REPORT — HanaMedia Email Finder Pro v1.0.0",
+        "# BUILD REPORT — HanaMedia Email Finder Pro v1.1.0",
         "",
         f"- **Generated At:** {now}",
         f"- **Build Host:** {platform.system()} {platform.release()} ({platform.machine()})",

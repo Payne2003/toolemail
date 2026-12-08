@@ -1,10 +1,12 @@
-# User Guide — HanaMedia Email Finder Pro v1.0.0
+# User Guide — HanaMedia Email Finder Pro v1.1.0
 
 ## 1. Super Admin Login
 1. Launch **HanaMedia Email Finder Pro**.
-2. Enter the official **HanaMedia Auth API URL (HTTPS)** (e.g., `https://auth.hanamedia.vn`) and select the provider mode (`HanaMedia Official Auth API` or `HanaPower Supabase Auth`).
-3. Sign in with your verified **SUPER_ADMIN** account credentials.
-4. Non-Super-Admin accounts (`ADMIN`, `MANAGER`, `LEADER`, `STAFF`, `USER`, `GUEST`) are denied automatically. If your Super Admin role is revoked while working, active jobs halt immediately and the workspace locks.
+2. Choose your real HanaMedia authentication mode:
+   - **HanaMedia Super Admin Key (Ed25519 + Live Revocation — Default):** Pre-configured to `https://raw.githubusercontent.com/Payne2003/hanamedia/license-revocations/revoked.txt`. Paste your Super Admin `HANA1.*` key or click **signing.key...** to select your root `signing.key` file.
+   - **HanaPower Supabase Auth (`system_admin`):** Enter your HanaPower URL (`https://hanapower.lan` or `https://<project-ref>.supabase.co`), paste your **Supabase Anon Key** (saved securely in Windows Credential Vault), and sign in with your `system_admin` email & password.
+   - **HanaMedia Official Auth REST API:** Enter your HTTPS Auth REST API URL and sign in with your `SUPER_ADMIN` account.
+3. Non-Super-Admin roles (`ADMIN`, `MANAGER`, `LEADER`, `STAFF`, `USER`, `GUEST`) are denied automatically. If your Super Admin role is revoked while working, active jobs halt immediately and the workspace locks.
 
 ## 2. Dashboard Overview (`01. Tổng quan`)
 - View 10 real-time KPIs: Total Emails, Domains, Companies, Checked Emails, Unverified Emails, Duplicates, Online/Error Proxies, and Running/Completed Jobs.
@@ -48,6 +50,16 @@
 - Scope by All Records, Domain, Country, Industry, Status, Job ID, or Selected Rows.
 - Select an output directory and click **Export**. Spreadsheet formula-injection protection (`=`, `+`, `-`, `@`) is applied automatically.
 
-## 10. Settings & System Audit Logs (`09` & `10`)
-- Configure theme, language, Auth API URL, licensed directory/verifier APIs (keys stored in OS vault), concurrency, rate limits, and data retention days.
+## 10. Cloudflare Email Manager (`Cloudflare Email`)
+1. Open **Cloudflare Email** in the sidebar. The default managed domain is pre-filled as **`xaykenhyoutube.vn`**.
+2. Paste a least-privilege **Cloudflare Scoped API Token** (`Zone:Read`, `DNS:Read`, `Email Routing Rules:Edit`, `Email Routing Addresses:Edit`, `Analytics:Read`) and click **Save & Verify Token** (stored securely in Windows Credential Vault).
+3. Click **Check Domain & Sync** to inspect zone status, Email Routing readiness, required MX/SPF/TXT DNS records, forwarding rules, and verified destination addresses.
+4. Use **Forwarding & Routing Rules** to create custom forwarding emails (e.g., `contact@xaykenhyoutube.vn`), toggle rules enabled/disabled, or delete rules.
+5. Use **Destination Addresses** to add/remove target inbox addresses (Cloudflare sends an official verification email).
+6. Use **Email Routing Logs** to inspect delivery status and SPF/DKIM/DMARC results.
+7. Click **Export Excel (.xlsx)** to export all forwarding rules and destination addresses with formula-injection protection.
+8. **Compliance:** This module manages Cloudflare Email Routing only and never creates Google or YouTube accounts automatically.
+
+## 11. Settings & System Audit Logs
+- Configure theme, language, Auth endpoint, licensed directory/verifier APIs (keys stored in OS vault), concurrency, rate limits, and data retention days.
 - Inspect the redacted security & operational trail in **System Audit Logs**.

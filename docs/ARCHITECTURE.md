@@ -22,12 +22,12 @@ flowchart TD
 | Configuration & i18n | `app/config/` | Pydantic `AppSettings`, OS-safe data paths, Vietnamese/English catalog (`I18n`) |
 | Core Infrastructure | `app/core/` | Typed exception hierarchy, secret-redacting rotating logger, thread-safe `EventBus` |
 | Security Controls | `app/security/` | `SSRFGuard`, DNS-rebinding & redirect validation, OS `CredentialStore`, `AsyncRateLimiter`, CSV/Excel formula neutralization |
-| Authentication & RBAC | `app/auth/` | `HanaMediaAuthClient` (Official REST API + HanaPower Supabase adapter), `AuthSessionManager`, server-side action authorization, revocation hooks |
+| Authentication & RBAC | `app/auth/` | `HanaMediaAuthClient` (Real `Payne2003/hanamedia` Ed25519 + live `HANAREV1` revocation, HanaPower Supabase adapter, REST API), `AuthSessionManager`, server-side action authorization, revocation hooks |
 | Persistence & Migrations | `app/database/`, `app/models/`, `migrations/` | SQLAlchemy 2.0 Declarative ORM (`EmailRecord`, `ProxyRecord`, `JobRecord`, `JobErrorLog`, `AuditLogRecord`, `AppSettingRecord`), Alembic migrations |
 | Repositories | `app/repositories/` | Strictly parameterized queries for search, filtering, pagination, deduplication, retention purge, and real-time Dashboard aggregations |
-| Domain Modules | `app/modules/` | `domain_finder`, `country_finder`, `proxy_manager`, `email_verification`, `job_manager`, `export_manager`, `audit_logs` |
+| Domain Modules | `app/modules/` | `domain_finder`, `country_finder`, `proxy_manager`, `email_verification`, `job_manager`, `export_manager`, `cloudflare_email`, `audit_logs` |
 | Background Workers | `app/workers/` | `AsyncTaskRunner` & `CoroutineWorker` bridging Qt signals with isolated `asyncio` event loops off the GUI thread |
-| Desktop UI | `app/ui/` | Modern SaaS Dark/Light QSS `ThemeManager`, custom QPainter charts, Toast/Badge/Sidebar widgets, modal dialogs, and all 10 interactive pages |
+| Desktop UI | `app/ui/` | Modern SaaS Dark/Light QSS `ThemeManager`, custom QPainter charts, Toast/Badge/Sidebar widgets, modal dialogs, and all 11 interactive pages |
 
 ## 3. Data Storage Locations
 - **Windows:** `%LOCALAPPDATA%\HanaMedia\EmailFinderPro\` (`hanamedia_email_finder.db`, `logs/`, `exports/`)

@@ -1,6 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
-set APP_VERSION=1.0.0
+set APP_VERSION=1.1.0
 
 echo ====================================================================
 echo  HanaMedia Email Finder Pro v%APP_VERSION% - Automated Windows Build

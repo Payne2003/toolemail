@@ -24,6 +24,7 @@ def run_self_check(output_path: str | None = None) -> int:
     try:
         import bs4
         import certifi
+        import cryptography
         import dns.resolver
         import email_validator
         import httpx
@@ -31,6 +32,7 @@ def run_self_check(output_path: str | None = None) -> int:
         import openpyxl
         import pydantic
         import sqlalchemy
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
         checks.append(f"app={APP_NAME} v{APP_VERSION}")
         checks.append(f"httpx={httpx.__version__}")
@@ -38,6 +40,7 @@ def run_self_check(output_path: str | None = None) -> int:
         checks.append(f"pydantic={pydantic.__version__}")
         checks.append(f"openpyxl={openpyxl.__version__}")
         checks.append(f"bs4={bs4.__version__}")
+        checks.append(f"cryptography={cryptography.__version__} ({Ed25519PublicKey.__name__})")
         checks.append(f"certifi={Path(certifi.where()).is_file()}")
         checks.append(f"modules=ok ({dns.resolver.__name__}, {email_validator.__name__}, {keyring.__name__})")
 

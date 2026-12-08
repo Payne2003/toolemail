@@ -2,6 +2,20 @@
 
 All notable changes to **HanaMedia Email Finder Pro** are documented in this file.
 
+## [1.1.0] - 2026-12-08
+
+### Added
+- **Real HanaMedia Super Admin Authentication (`app/auth/hanamedia_license.py`):**
+  - Integrated directly with `Payne2003/hanamedia` Ed25519 root trust (`kid=7e4f8d231675`) and auto-configured live HTTPS revocation channel (`https://raw.githubusercontent.com/Payne2003/hanamedia/license-revocations/revoked.txt`).
+  - Supports Super Admin `HANA1.*` license keys (`role == "super_admin"` strictly enforced) and root `signing.key` files with mandatory live online `HANAREV1` revocation checks on login, refresh, and sensitive actions.
+  - Upgraded `LoginDialog` to support all 3 real modes cleanly, including direct **Supabase Anon Key** entry (stored securely in Windows Credential Vault) for `Payne2003/hanapower` (`system_admin`).
+- **Cloudflare Email Manager (`app/modules/cloudflare_email/`, Page #11):**
+  - Manages domain **`xaykenhyoutube.vn`** (and any authorized Cloudflare zone) via least-privilege scoped API Tokens stored exclusively in OS Credential Vault (`keyring`).
+  - Domain & Email Routing status check + required MX/SPF/TXT DNS inspection.
+  - Administrative forwarding email creation, Routing Rules list/enable/disable/delete, Destination Address management, and Email Routing Logs (GraphQL `emailRoutingAdaptive`).
+  - Formula-injection-safe Excel (`.xlsx`) export of forwarding addresses, routing rules, and destination addresses.
+  - Strictly compliant: manages Cloudflare Email Routing only — never creates Google or YouTube accounts automatically.
+
 ## [1.0.0] - 2026-12-08
 
 ### Added

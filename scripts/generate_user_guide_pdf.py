@@ -41,7 +41,7 @@ def main() -> int:
     pdf.cell(
         pdf.epw,
         10,
-        "HanaMedia Email Finder Pro v1.0.0 - User Guide",
+        "HanaMedia Email Finder Pro v1.1.0 - User Guide",
         new_x=XPos.LMARGIN,
         new_y=YPos.NEXT,
     )
