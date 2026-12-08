@@ -1,0 +1,1 @@
+"""Modular business capability packages."""
