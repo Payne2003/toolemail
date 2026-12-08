@@ -53,7 +53,7 @@ async def test_main_window_all_10_pages_theme_language_and_clean_reopen(qtbot, a
     qtbot.addWidget(win)
     win.show()
 
-    # Visit all 10 pages via sidebar navigation
+    # Visit all 11 pages via sidebar navigation
     expected_pages = [
         "dashboard",
         "domain_finder",
@@ -63,10 +63,12 @@ async def test_main_window_all_10_pages_theme_language_and_clean_reopen(qtbot, a
         "database",
         "job_manager",
         "export",
+        "cloudflare_email",
         "settings",
         "audit_logs",
     ]
     assert list(win.pages.keys()) == expected_pages
+    assert win.pages["cloudflare_email"].domain_edit.text() == "xaykenhyoutube.vn"
     for key in expected_pages:
         win.sidebar.select_page(key)
         assert win.stack.currentWidget() is win.pages[key]

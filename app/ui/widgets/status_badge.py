@@ -7,9 +7,17 @@ from PySide6.QtWidgets import QLabel, QWidget
 
 _BADGE_COLORS: dict[str, tuple[str, str]] = {
     "ONLINE": ("#064E3B", "#34D399"),
+    "ACTIVE": ("#064E3B", "#34D399"),
+    "VERIFIED": ("#064E3B", "#34D399"),
+    "READY": ("#064E3B", "#34D399"),
+    "ENABLED": ("#064E3B", "#34D399"),
+    "DELIVERED": ("#064E3B", "#34D399"),
+    "FORWARDED": ("#064E3B", "#34D399"),
     "COMPLETED": ("#064E3B", "#34D399"),
     "SUCCESS": ("#064E3B", "#34D399"),
     "VERIFIED BY PROVIDER": ("#064E3B", "#34D399"),
+    "DISABLED": ("#475569", "#CBD5E1"),
+    "DROPPED": ("#7F1D1D", "#FCA5A5"),
     "MX AVAILABLE": ("#0F3D3E", "#2DD4BF"),
     "DOMAIN VALID": ("#1E3A5F", "#60A5FA"),
     "SYNTAX VALID": ("#1E3A5F", "#93C5FD"),

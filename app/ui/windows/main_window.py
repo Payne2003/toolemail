@@ -22,6 +22,7 @@ from app.services.container import ServiceContainer
 from app.ui.dialogs.login_dialog import LoginDialog
 from app.ui.pages import (
     AuditLogsPage,
+    CloudflareEmailPage,
     CountryFinderPage,
     DashboardPage,
     DatabasePage,
@@ -121,6 +122,7 @@ class MainWindow(QMainWindow):
             "database": DatabasePage(container, runner, self.show_toast, self),
             "job_manager": JobManagerPage(container, runner, self.show_toast, self),
             "export": ExportPage(container, runner, self.show_toast, self),
+            "cloudflare_email": CloudflareEmailPage(container, runner, self.show_toast, self),
             "settings": SettingsPage(container, runner, self.show_toast, self),
             "audit_logs": AuditLogsPage(container, runner, self.show_toast, self),
         }

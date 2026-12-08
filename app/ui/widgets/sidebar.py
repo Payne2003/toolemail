@@ -5,6 +5,7 @@ from __future__ import annotations
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
+from app import APP_VERSION
 from app.config.i18n import tr
 from app.utils.icons import svg_icon
 
@@ -17,13 +18,14 @@ NAV_ITEMS: list[tuple[str, str, str]] = [
     ("database", "nav.database", "database"),
     ("job_manager", "nav.job_manager", "jobs"),
     ("export", "nav.export", "export"),
+    ("cloudflare_email", "nav.cloudflare_email", "cloud"),
     ("settings", "nav.settings", "settings"),
     ("audit_logs", "nav.audit_logs", "audit"),
 ]
 
 
 class SidebarWidget(QFrame):
-    """Collapsible navigation rail with all 10 HanaMedia Email Finder Pro sections."""
+    """Collapsible navigation rail with all 11 HanaMedia Email Finder Pro sections."""
 
     page_selected = Signal(str)
 
@@ -64,7 +66,7 @@ class SidebarWidget(QFrame):
             root.addWidget(btn)
 
         root.addStretch()
-        self._version_lbl = QLabel("v1.0.0 • Super Admin", self)
+        self._version_lbl = QLabel(f"v{APP_VERSION} • Super Admin", self)
         self._version_lbl.setStyleSheet("font-size: 11px; color: #64748B; padding-left: 8px;")
         root.addWidget(self._version_lbl)
 
