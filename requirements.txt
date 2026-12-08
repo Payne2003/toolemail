@@ -1,0 +1,15 @@
+# Locked runtime dependencies for HanaMedia Email Finder Pro v1.0.0
+PySide6==6.8.3
+httpx[socks]==0.28.1
+beautifulsoup4==4.13.3
+lxml==5.3.1
+dnspython==2.7.0
+email-validator==2.2.0
+SQLAlchemy==2.0.38
+alembic==1.14.1
+pydantic==2.10.6
+pydantic-settings==2.8.1
+openpyxl==3.1.5
+keyring==25.6.0
+certifi==2025.1.31
+Pillow==11.1.0

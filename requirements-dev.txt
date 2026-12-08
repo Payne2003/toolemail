@@ -1,0 +1,9 @@
+# Locked development, testing, security audit, and Windows packaging dependencies
+-r requirements.txt
+pytest==8.3.5
+pytest-qt==4.4.0
+pytest-asyncio==0.25.3
+ruff==0.9.9
+bandit==1.8.3
+pyinstaller==6.12.0
+fpdf2==2.8.2

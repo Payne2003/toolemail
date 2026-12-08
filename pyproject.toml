@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=75.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hanamedia-email-finder-pro"
+version = "1.0.0"
+description = "Enterprise B2B Email Discovery, Verification & Proxy Management Desktop Application for HanaMedia Super Admin"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 110
+exclude = [
+    ".venv",
+    "build",
+    "dist",
+    "migrations/versions",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes (unused imports, dead names)
+    "I",    # isort
+    "B",    # flake8-bugbear
+    "UP",   # pyupgrade
+    "S",    # flake8-bandit security checks
+    "SIM",  # flake8-simplify
+]
+ignore = [
+    "S101",  # assert allowed in tests (per-file ignore also set)
+    "B008",
+    "E501",  # handled where readable SQL/QSS strings exist
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S105", "S106", "S108", "S310"]
+"scripts/**/*.py" = ["S603"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+qt_api = "pyside6"
+addopts = "-ra --strict-markers"
+markers = [
+    "security: security and access control tests",
+    "gui: PySide6 GUI tests",
+    "integration: integration tests",
+]
