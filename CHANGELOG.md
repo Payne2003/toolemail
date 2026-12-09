@@ -2,6 +2,16 @@
 
 All notable changes to **HanaMedia Email Finder Pro** are documented in this file.
 
+## [1.2.0] - 2026-12-08
+
+### Added
+- **Cloudflare Bulk Email Generator (`Tạo hàng loạt`) for `xaykenhyoutube.vn`:**
+  - New **Tạo hàng loạt (Bulk)** tab in **Cloudflare Email Manager** with configurable Domain (`xaykenhyoutube.vn`), Prefix (`project`), Count (`1–5000`), Start Index, Naming Style (`Số thứ tự`: `project001@xaykenhyoutube.vn` ... `project100@xaykenhyoutube.vn`, or `Tên ngẫu nhiên`: `project_xxxxxxx@xaykenhyoutube.vn`), and Destination Email.
+  - **2 generation modes:**
+    - **Catch-all Mode (Recommended):** Automatically enables/configures Cloudflare Catch-all forwarding (`PUT /zones/{id}/email/routing/rules/catch_all`) so unlimited addresses route to the verified inbox without hitting Cloudflare's 200 rules/domain limit.
+    - **Cloudflare API Mode:** Creates individual per-address forwarding rules via Cloudflare API with automatic 200 rules/domain limit enforcement.
+  - Automatic deduplication against both existing Cloudflare rules and local SQLite (`cloudflare_generated_emails` table via Alembic migration `0002_cf_generated`), searchable table with copy/delete, and 3-sheet formula-safe **Excel (`.xlsx`)** export (`Generated Bulk Emails`, `Forwarding Rules`, `Destination Addresses`).
+
 ## [1.1.0] - 2026-12-08
 
 ### Added

@@ -1,4 +1,4 @@
-# User Guide — HanaMedia Email Finder Pro v1.1.0
+# User Guide — HanaMedia Email Finder Pro v1.2.0
 
 ## 1. Super Admin Login
 1. Launch **HanaMedia Email Finder Pro**.
@@ -50,15 +50,16 @@
 - Scope by All Records, Domain, Country, Industry, Status, Job ID, or Selected Rows.
 - Select an output directory and click **Export**. Spreadsheet formula-injection protection (`=`, `+`, `-`, `@`) is applied automatically.
 
-## 10. Cloudflare Email Manager (`Cloudflare Email`)
+## 10. Cloudflare Email Manager & Bulk Generator (`Cloudflare Email`)
 1. Open **Cloudflare Email** in the sidebar. The default managed domain is pre-filled as **`xaykenhyoutube.vn`**.
 2. Paste a least-privilege **Cloudflare Scoped API Token** (`Zone:Read`, `DNS:Read`, `Email Routing Rules:Edit`, `Email Routing Addresses:Edit`, `Analytics:Read`) and click **Save & Verify Token** (stored securely in Windows Credential Vault).
-3. Click **Check Domain & Sync** to inspect zone status, Email Routing readiness, required MX/SPF/TXT DNS records, forwarding rules, and verified destination addresses.
-4. Use **Forwarding & Routing Rules** to create custom forwarding emails (e.g., `contact@xaykenhyoutube.vn`), toggle rules enabled/disabled, or delete rules.
-5. Use **Destination Addresses** to add/remove target inbox addresses (Cloudflare sends an official verification email).
-6. Use **Email Routing Logs** to inspect delivery status and SPF/DKIM/DMARC results.
-7. Click **Export Excel (.xlsx)** to export all forwarding rules and destination addresses with formula-injection protection.
-8. **Compliance:** This module manages Cloudflare Email Routing only and never creates Google or YouTube accounts automatically.
+3. Click **Check Domain & Sync** to inspect zone status, Email Routing readiness, Catch-all status, required MX/SPF/TXT DNS records, forwarding rules, and verified destination addresses.
+4. **Bulk Generation (`Tạo hàng loạt` tab):**
+   - Set **Tiền tố** (e.g., `project`), **Số lượng** (e.g., `100`), **Kiểu tên** (`Số thứ tự`: `project001@xaykenhyoutube.vn`..`project100@xaykenhyoutube.vn`, or `Tên ngẫu nhiên`), and **Email đích** (verified inbox).
+   - Choose **Catch-all** (automatically enables Cloudflare Catch-all forwarding, bypasses the 200 rules/domain limit) OR **Cloudflare API** (creates individual routing rules up to 200 rules/domain).
+   - Click **Tạo hàng loạt** — duplicates are skipped automatically, all generated emails are persisted to SQLite, and can be copied or exported via **Xuất Excel (.xlsx)** (`Generated Bulk Emails` sheet).
+5. Use **Quy tắc định tuyến**, **Địa chỉ nhận thư**, **Trạng thái & DNS**, and **Nhật ký nhận thư** tabs for granular management.
+6. **Compliance:** This module manages Cloudflare Email Routing only and never creates Google or YouTube accounts automatically.
 
 ## 11. Settings & System Audit Logs
 - Configure theme, language, Auth endpoint, licensed directory/verifier APIs (keys stored in OS vault), concurrency, rate limits, and data retention days.
