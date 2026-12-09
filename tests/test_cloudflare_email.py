@@ -40,6 +40,13 @@ class LocalMockCloudflareServer:
                 "actions": [{"type": "forward", "value": ["inbox@hanamedia.vn"]}],
             }
         }
+        self.catch_all: dict = {
+            "id": "catch-all-1",
+            "name": "Default Catch-All",
+            "enabled": False,
+            "matchers": [{"type": "all"}],
+            "actions": [{"type": "drop", "value": []}],
+        }
         self._seq = 10
         srv = self
 
@@ -108,6 +115,8 @@ class LocalMockCloudflareServer:
                     return self._send(200, {"success": True, "result": list(srv.destinations.values())})
                 if parsed.path == "/zones/zone-xky-001/email/routing/rules":
                     return self._send(200, {"success": True, "result": list(srv.rules.values())})
+                if parsed.path == "/zones/zone-xky-001/email/routing/rules/catch_all":
+                    return self._send(200, {"success": True, "result": srv.catch_all})
                 return self._send(404, {"success": False, "errors": [{"message": "Not found"}]})
 
             def do_POST(self):  # noqa: N802
@@ -158,8 +167,11 @@ class LocalMockCloudflareServer:
             def do_PUT(self):  # noqa: N802
                 if not self._authed():
                     return self._send(401, {"success": False, "errors": [{"message": "Invalid API Token"}]})
-                rid = self.path.rsplit("/", 1)[-1]
                 body = self._read_json()
+                if self.path == "/zones/zone-xky-001/email/routing/rules/catch_all":
+                    srv.catch_all = {"id": "catch-all-1", **body}
+                    return self._send(200, {"success": True, "result": srv.catch_all})
+                rid = self.path.rsplit("/", 1)[-1]
                 rec = {"id": rid, **body}
                 srv.rules[rid] = rec
                 return self._send(200, {"success": True, "result": rec})
@@ -290,6 +302,132 @@ async def test_cloudflare_requires_super_admin_session(container, mock_cf_server
         container.credentials,
         container.auth_manager,
         container.audit_service,
+        generated_repo=container.cloudflare_email_repo,
     )
     with pytest.raises(SessionRevokedError):
         await svc.get_domain_overview("xaykenhyoutube.vn")
+
+
+@pytest.mark.integration
+async def test_cloudflare_bulk_generate_catch_all_sequential_random_dedup_and_excel(
+    authed_container, mock_cf_server, tmp_path: Path
+) -> None:
+    from app.modules.cloudflare_email.models import BulkGenerateRequest
+
+    cf_client = CloudflareEmailClient(base_url=mock_cf_server.url, allow_insecure_test_url=True)
+    svc = CloudflareEmailService(
+        cf_client,
+        authed_container.credentials,
+        authed_container.auth_manager,
+        authed_container.audit_service,
+        generated_repo=authed_container.cloudflare_email_repo,
+        default_domain="xaykenhyoutube.vn",
+    )
+    await svc.save_api_token(mock_cf_server.VALID_TOKEN)
+
+    # 1. Catch-all mode: generate 100 sequential addresses project001..project100 (no per-rule API limit!)
+    progress_hits: list[tuple[int, int]] = []
+    res_100 = await svc.bulk_generate_emails(
+        BulkGenerateRequest(
+            domain="xaykenhyoutube.vn",
+            prefix="project",
+            count=100,
+            start_index=1,
+            naming_style="SEQUENTIAL",
+            mode="CATCH_ALL",
+            destination_email="inbox@hanamedia.vn",
+            auto_enable_catch_all=True,
+        ),
+        progress_cb=lambda c, t: progress_hits.append((c, t)),
+    )
+    assert res_100.created_count == 100
+    assert res_100.skipped_duplicates == 0
+    assert res_100.catch_all_configured is True
+    assert res_100.generated_emails[0] == "project001@xaykenhyoutube.vn"
+    assert res_100.generated_emails[-1] == "project100@xaykenhyoutube.vn"
+    assert progress_hits[-1] == (100, 100)
+    # Catch-all enabled on Cloudflare without creating 100 individual rules
+    assert mock_cf_server.catch_all["enabled"] is True
+    assert len(mock_cf_server.rules) == 1
+
+    # 2. Re-running from start_index=1 skips project001..project100 and generates project101..project105
+    res_dedup = await svc.bulk_generate_emails(
+        BulkGenerateRequest(
+            domain="xaykenhyoutube.vn",
+            prefix="project",
+            count=5,
+            start_index=1,
+            naming_style="SEQUENTIAL",
+            mode="CATCH_ALL",
+            destination_email="inbox@hanamedia.vn",
+            auto_enable_catch_all=False,
+        )
+    )
+    assert res_dedup.created_count == 5
+    assert res_dedup.skipped_duplicates == 100
+    assert res_dedup.generated_emails[0] == "project101@xaykenhyoutube.vn"
+
+    # 3. Random naming style in Catch-all mode
+    res_rand = await svc.bulk_generate_emails(
+        BulkGenerateRequest(
+            domain="xaykenhyoutube.vn",
+            prefix="team",
+            count=10,
+            naming_style="RANDOM",
+            mode="CATCH_ALL",
+            destination_email="inbox@hanamedia.vn",
+            auto_enable_catch_all=False,
+        )
+    )
+    assert res_rand.created_count == 10
+    assert len(set(res_rand.generated_emails)) == 10
+    assert all(e.startswith("team_") and e.endswith("@xaykenhyoutube.vn") for e in res_rand.generated_emails)
+
+    # 4. Cloudflare API mode: creates individual routing rules and stores rule IDs in SQLite
+    res_api = await svc.bulk_generate_emails(
+        BulkGenerateRequest(
+            domain="xaykenhyoutube.vn",
+            prefix="vip",
+            count=3,
+            start_index=1,
+            naming_style="SEQUENTIAL",
+            mode="CLOUDFLARE_API",
+            destination_email="inbox@hanamedia.vn",
+        )
+    )
+    assert res_api.created_count == 3
+    assert len(mock_cf_server.rules) == 4  # 1 initial + 3 newly created
+    api_rows = svc.list_generated_emails(domain="xaykenhyoutube.vn", mode="CLOUDFLARE_API")
+    assert len(api_rows) == 3
+    assert all(r.cloudflare_rule_id.startswith("rule-") for r in api_rows)
+
+    # 5. Cloudflare API mode enforces 200 rules/domain ceiling cleanly
+    with pytest.raises(ValidationError, match="200"):
+        await svc.bulk_generate_emails(
+            BulkGenerateRequest(
+                domain="xaykenhyoutube.vn",
+                prefix="overflow",
+                count=200,
+                naming_style="SEQUENTIAL",
+                mode="CLOUDFLARE_API",
+                destination_email="inbox@hanamedia.vn",
+            )
+        )
+
+    # 6. Export Excel contains all 3 worksheets including Generated Bulk Emails (118 rows)
+    xlsx = await svc.export_to_excel(
+        domain="xaykenhyoutube.vn",
+        rules=[],
+        destinations=[],
+        output_dir=tmp_path / "bulk_xlsx",
+    )
+    wb = load_workbook(xlsx)
+    assert "Generated Bulk Emails" in wb.sheetnames
+    bulk_rows = list(wb["Generated Bulk Emails"].iter_rows(values_only=True))
+    wb.close()
+    assert len(bulk_rows) == 119  # 1 header + 118 generated emails
+
+    # 7. Delete selected generated records
+    deleted = await svc.delete_generated_emails([api_rows[0].id])
+    assert deleted == 1
+

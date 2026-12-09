@@ -68,7 +68,11 @@ async def test_main_window_all_10_pages_theme_language_and_clean_reopen(qtbot, a
         "audit_logs",
     ]
     assert list(win.pages.keys()) == expected_pages
-    assert win.pages["cloudflare_email"].domain_edit.text() == "xaykenhyoutube.vn"
+    cf_page = win.pages["cloudflare_email"]
+    assert cf_page.domain_edit.text() == "xaykenhyoutube.vn"
+    assert cf_page.bulk_prefix_edit.text() == "project"
+    assert cf_page.bulk_count_spin.value() == 100
+    assert "project001@xaykenhyoutube.vn" in cf_page.bulk_preview_lbl.text()
     for key in expected_pages:
         win.sidebar.select_page(key)
         assert win.stack.currentWidget() is win.pages[key]
