@@ -8,6 +8,9 @@ from PySide6.QtWidgets import QLabel, QWidget
 _BADGE_COLORS: dict[str, tuple[str, str]] = {
     "ONLINE": ("#064E3B", "#34D399"),
     "ACTIVE": ("#064E3B", "#34D399"),
+    "CATCH_ALL_ACTIVE": ("#064E3B", "#34D399"),
+    "CATCH_ALL": ("#0F3D3E", "#2DD4BF"),
+    "CLOUDFLARE_API": ("#1E3A5F", "#60A5FA"),
     "VERIFIED": ("#064E3B", "#34D399"),
     "READY": ("#064E3B", "#34D399"),
     "ENABLED": ("#064E3B", "#34D399"),

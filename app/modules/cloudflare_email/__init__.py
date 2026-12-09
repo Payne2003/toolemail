@@ -2,6 +2,9 @@
 
 from app.modules.cloudflare_email.client import CLOUDFLARE_API_BASE, CloudflareEmailClient
 from app.modules.cloudflare_email.models import (
+    BulkGenerateRequest,
+    BulkGenerateResult,
+    CatchAllRule,
     CloudflareDnsCheck,
     CloudflareDomainOverview,
     DestinationAddress,
@@ -13,6 +16,9 @@ from app.modules.cloudflare_email.service import CloudflareEmailService
 
 __all__ = [
     "CLOUDFLARE_API_BASE",
+    "BulkGenerateRequest",
+    "BulkGenerateResult",
+    "CatchAllRule",
     "CloudflareDnsCheck",
     "CloudflareDomainOverview",
     "CloudflareEmailClient",

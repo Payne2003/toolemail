@@ -19,6 +19,7 @@ from app.modules.export_manager.exporter import ExportManagerService
 from app.modules.job_manager.manager import JobManagerService
 from app.modules.proxy_manager.checker import ProxyManagerService
 from app.repositories.audit_repo import AuditRepository
+from app.repositories.cloudflare_email_repo import CloudflareEmailRepository
 from app.repositories.email_repo import EmailRepository
 from app.repositories.job_repo import JobRepository
 from app.repositories.proxy_repo import ProxyRepository
@@ -50,6 +51,7 @@ class ServiceContainer:
         self.proxy_repo = ProxyRepository(self.db, self.credentials)
         self.job_repo = JobRepository(self.db)
         self.audit_repo = AuditRepository(self.db)
+        self.cloudflare_email_repo = CloudflareEmailRepository(self.db)
         self.settings_repo = SettingsRepository(self.db)
 
         # Restore persisted non-secret user preferences
@@ -92,6 +94,7 @@ class ServiceContainer:
             self.credentials,
             self.auth_manager,
             self.audit_service,
+            generated_repo=self.cloudflare_email_repo,
             default_domain=self.settings.cloudflare_default_domain,
         )
         self.crawler = DomainCrawlerService()

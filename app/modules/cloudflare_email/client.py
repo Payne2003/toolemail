@@ -19,6 +19,7 @@ import httpx
 from app.core.exceptions import AppError, AuthenticationError, ConfigurationError, ValidationError
 from app.core.logging_setup import redact_secrets
 from app.modules.cloudflare_email.models import (
+    CatchAllRule,
     CloudflareDnsCheck,
     CloudflareDomainOverview,
     DestinationAddress,
@@ -264,6 +265,33 @@ class CloudflareEmailClient:
         await self._request("DELETE", f"/zones/{zone_id}/email/routing/rules/{rule_id}", api_token)
         return True
 
+    async def get_catch_all_rule(self, zone_id: str, api_token: str) -> CatchAllRule:
+        item = await self._request("GET", f"/zones/{zone_id}/email/routing/rules/catch_all", api_token) or {}
+        return _parse_catch_all(item)
+
+    async def update_catch_all_rule(
+        self,
+        zone_id: str,
+        *,
+        destination_email: str,
+        enabled: bool = True,
+        name: str = "HanaMedia Catch-All Forward",
+        api_token: str,
+    ) -> CatchAllRule:
+        payload = {
+            "name": name,
+            "enabled": enabled,
+            "matchers": [{"type": "all"}],
+            "actions": [{"type": "forward", "value": [destination_email.strip().lower()]}],
+        }
+        item = await self._request(
+            "PUT",
+            f"/zones/{zone_id}/email/routing/rules/catch_all",
+            api_token,
+            json_body=payload,
+        ) or {}
+        return _parse_catch_all(item)
+
     async def get_email_logs(
         self,
         zone_id: str,
@@ -368,6 +396,20 @@ def _parse_rule(item: dict[str, Any]) -> RoutingRule:
         match_type=str(m0.get("type") or "literal"),
         custom_address=str(m0.get("value") or ""),
         action_type=str(a0.get("type") or "forward"),
+        destinations=dests,
+    )
+
+
+def _parse_catch_all(item: dict[str, Any]) -> CatchAllRule:
+    actions = item.get("actions") or []
+    a0 = actions[0] if actions and isinstance(actions[0], dict) else {}
+    val = a0.get("value")
+    dests = [str(v) for v in val] if isinstance(val, list) else ([str(val)] if val else [])
+    return CatchAllRule(
+        rule_id=str(item.get("id") or item.get("tag") or "catch_all"),
+        name=str(item.get("name") or ""),
+        enabled=bool(item.get("enabled", False)),
+        action_type=str(a0.get("type") or "drop"),
         destinations=dests,
     )
 

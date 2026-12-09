@@ -63,3 +63,38 @@ class EmailRoutingLogEntry(BaseModel):
     dkim: str = ""
     dmarc: str = ""
     error_detail: str = ""
+
+
+class CatchAllRule(BaseModel):
+    rule_id: str = ""
+    name: str = ""
+    enabled: bool = False
+    action_type: str = "drop"
+    destinations: list[str] = Field(default_factory=list)
+
+
+class BulkGenerateRequest(BaseModel):
+    domain: str = "xaykenhyoutube.vn"
+    prefix: str = "project"
+    count: int = Field(default=100, ge=1, le=5000)
+    start_index: int = Field(default=1, ge=1, le=999999)
+    naming_style: str = "SEQUENTIAL"  # SEQUENTIAL | RANDOM
+    mode: str = "CATCH_ALL"  # CATCH_ALL | CLOUDFLARE_API
+    destination_email: str
+    zone_id: str = ""
+    auto_enable_catch_all: bool = True
+
+
+class BulkGenerateResult(BaseModel):
+    domain: str
+    mode: str
+    naming_style: str
+    destination_email: str
+    requested_count: int
+    created_count: int
+    skipped_duplicates: int
+    failed_count: int = 0
+    catch_all_configured: bool = False
+    generated_emails: list[str] = Field(default_factory=list)
+    errors: list[str] = Field(default_factory=list)
+
